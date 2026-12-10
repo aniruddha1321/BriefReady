@@ -312,7 +312,8 @@ Rules:
 - content means who supplies copy, images, or other assets.
 - If the request does not settle scope, features, content, deadline, or definition of done, include a missing item for that category.
 - For every missing or unclear item, write a sharp, polite, consultant-grade client follow-up question in \`question\` and a 1-sentence business rationale in \`question_reason\`:
-  * Sound like an experienced agency lead or product strategist writing directly to the client—never robotic phrasing like 'What should we treat "X" as meaning?'.
+  * Sound like an experienced agency lead or product strategist writing directly to the client, never robotic phrasing like 'What should we treat "X" as meaning?'.
+  * Never use em-dashes or en-dashes; use commas, periods, or standard hyphens (-) instead.
   * Weave in confirmed context that actually appears in the request (such as their industry, named deliverables, stated date, or budget) without inventing any new facts, numbers, or assumptions.
   * Offer concrete, easy-to-answer options or benchmarks (e.g., asking whether the client supplies final copy/photos or wants copywriting scoped; asking for 2-3 reference sites for a vague style word; asking what specific launch/testing criteria define sign-off).
   * For an \`unclear\` item, include the exact quoted vague phrase in double quotes inside \`question\`.
@@ -516,6 +517,11 @@ function coerceItems(data: Record<string, unknown>): RawModelItem[] {
   return cleaned;
 }
 
+function cleanDashes(text: string): string {
+  if (!text) return text;
+  return text.replace(/\u2013/g, "-").replace(/\s*\u2014\s*/g, ", ");
+}
+
 function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -649,9 +655,9 @@ function gateItems(original: string, rawItems: RawModelItem[]): InternalItem[] {
     const category = raw.category || "other";
     const label = (raw.label || toTitleCase(category.replace(/_/g, " "))).trim();
     const quote = raw.quote || "";
-    let summary = (raw.summary || "").trim();
-    const customQ = (raw.question || "").trim();
-    const customReason = (raw.question_reason || "").trim();
+    let summary = cleanDashes((raw.summary || "").trim());
+    const customQ = cleanDashes((raw.question || "").trim());
+    const customReason = cleanDashes((raw.question_reason || "").trim());
 
     if (status === "missing") {
       const key = `missing:${category}`;
@@ -1002,11 +1008,11 @@ function composeVagueQuestion(
   const contextFor = audienceRef ? ` for your ${audienceRef}` : "";
 
   if (bucket === "aesthetic") {
-    return `You described the visual direction${contextFor} as ${cited}—could you share 2–3 reference websites you admire, along with any brand colors, typography, or layout styles we should follow or avoid?`;
+    return `You described the visual direction${contextFor} as ${cited}. Could you share 2-3 reference websites you admire, along with any brand colors, typography, or layout styles we should follow or avoid?`;
   }
   if (bucket === "speed") {
     if (deadlineRef) {
-      return `Alongside the ${deadlineRef} target, you mentioned moving ${cited}—do you need an earlier preview or priority milestone live before the full launch?`;
+      return `Alongside the ${deadlineRef} target, you mentioned moving ${cited}. Do you need an earlier preview or priority milestone live before the full launch?`;
     }
     return `Since you mentioned needing this ${cited}, would you be open to launching a lean phase-1 version first so your highest-priority pages go live sooner while secondary items follow?`;
   }
@@ -1017,7 +1023,7 @@ function composeVagueQuestion(
     return `When you say ${cited}, are you aiming for a lean single-purpose scope with minimal custom features, or a stripped-back visual layout that keeps navigation focused?`;
   }
   if (bucket === "engineering") {
-    return `Regarding ${cited}, what expected traffic volume, future page/feature expansion, or performance benchmarks should we engineer for over the next 12–24 months?`;
+    return `Regarding ${cited}, what expected traffic volume, future page/feature expansion, or performance benchmarks should we engineer for over the next 12-24 months?`;
   }
   return `To make sure we interpret ${cited} the same way, what concrete outcome, reference example, or measurable benchmark would make that successful for you?`;
 }

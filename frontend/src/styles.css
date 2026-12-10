@@ -286,7 +286,7 @@ button:disabled {
 .composer-bar {
   margin-top: 0.95rem;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
@@ -521,7 +521,7 @@ button:disabled {
   overflow: hidden;
 }
 
-/* ─── Spacious Inline-Highlighted Source Sidebar ─── */
+/* --- Spacious Inline-Highlighted Source Sidebar --- */
 .dark-sidebar {
   background: #0d1117;
   color: #e2e8f0;
@@ -887,7 +887,7 @@ button:disabled {
   color: #ffffff;
 }
 
-/* ─── Right Studio Main Area ─── */
+/* --- Right Studio Main Area --- */
 .studio-main {
   display: flex;
   flex-direction: column;
@@ -991,7 +991,7 @@ button:disabled {
   transform: translateY(1px);
 }
 
-/* ─── Studio Canvas Content ─── */
+/* --- Studio Canvas Content --- */
 .studio-canvas {
   flex: 1;
   overflow-y: auto;
@@ -1071,7 +1071,7 @@ button:disabled {
   transition: width 0.25s ease;
 }
 
-/* ─── BENTO BRIEF CARDS (NO FLAT TABLES, NO UGLY INPUT BOXES) ─── */
+/* --- BENTO BRIEF CARDS (NO FLAT TABLES, NO UGLY INPUT BOXES) --- */
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1222,7 +1222,7 @@ button:disabled {
   font-style: normal;
 }
 
-/* ─── CLIENT QUESTION CARDS & CHECKLIST CARDS ─── */
+/* --- CLIENT QUESTION CARDS & CHECKLIST CARDS --- */
 .soft-add-btn {
   border: 1px solid #cbd5e1;
   background: #ffffff;
@@ -1434,7 +1434,7 @@ button:disabled {
   font-size: 0.9rem;
 }
 
-/* ─── Toast, Errors & Modal ─── */
+/* --- Toast, Errors & Modal --- */
 .studio-toast {
   position: fixed;
   bottom: 1.35rem;

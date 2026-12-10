@@ -28,7 +28,8 @@ Rules:
 - content means who supplies copy, images, or other assets.
 - If the request does not settle scope, features, content, deadline, or definition of done, include a missing item for that category.
 - For every missing or unclear item, write a sharp, polite, consultant-grade client follow-up question in `question` and a 1-sentence business rationale in `question_reason`:
-  * Sound like an experienced agency lead or product strategist writing directly to the client—never robotic phrasing like 'What should we treat "X" as meaning?'.
+  * Sound like an experienced agency lead or product strategist writing directly to the client, never robotic phrasing like 'What should we treat "X" as meaning?'.
+  * Never use em-dashes or en-dashes; use commas, periods, or standard hyphens (-) instead.
   * Weave in confirmed context that actually appears in the request (such as their industry, named deliverables, stated date, or budget) without inventing any new facts, numbers, or assumptions.
   * Offer concrete, easy-to-answer options or benchmarks (e.g., asking whether the client supplies final copy/photos or wants copywriting scoped; asking for 2-3 reference sites for a vague style word; asking what specific launch/testing criteria define sign-off).
   * For an `unclear` item, include the exact quoted vague phrase in double quotes inside `question`.

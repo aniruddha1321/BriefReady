@@ -168,9 +168,9 @@ def _gate(original: str, raw_items: list[dict]) -> list[dict]:
         category = raw.get("category") or "other"
         label = (raw.get("label") or category.replace("_", " ").title()).strip()
         quote = raw.get("quote") or ""
-        summary = (raw.get("summary") or "").strip()
-        custom_q = (raw.get("question") or "").strip()
-        custom_reason = (raw.get("question_reason") or "").strip()
+        summary = _clean_dashes((raw.get("summary") or "").strip())
+        custom_q = _clean_dashes((raw.get("question") or "").strip())
+        custom_reason = _clean_dashes((raw.get("question_reason") or "").strip())
 
         if status == "missing":
             key = ("missing", category)
@@ -516,14 +516,14 @@ def _compose_vague_question(
 
     if bucket == "aesthetic":
         return (
-            f"You described the visual direction{context_for} as {cited}—could you share 2–3 reference websites "
+            f"You described the visual direction{context_for} as {cited}. Could you share 2-3 reference websites "
             "you admire, along with any brand colors, typography, or layout styles we should follow or avoid?"
         )
 
     if bucket == "speed":
         if deadline_ref:
             return (
-                f"Alongside the {deadline_ref} target, you mentioned moving {cited}—do you need an earlier "
+                f"Alongside the {deadline_ref} target, you mentioned moving {cited}. Do you need an earlier "
                 "preview or priority milestone live before the full launch?"
             )
         return (
@@ -546,7 +546,7 @@ def _compose_vague_question(
     if bucket == "engineering":
         return (
             f"Regarding {cited}, what expected traffic volume, future page/feature expansion, "
-            "or performance benchmarks should we engineer for over the next 12–24 months?"
+            "or performance benchmarks should we engineer for over the next 12-24 months?"
         )
 
     return (
@@ -604,6 +604,14 @@ def _text_facts_grounded(original: str, candidate: str) -> bool:
         if f"{npage}-page" not in orig_low:
             return False
     return True
+
+
+def _clean_dashes(text: str) -> str:
+    if not text:
+        return text
+    cleaned = text.replace("\u2013", "-")
+    cleaned = re.sub(r"\s*\u2014\s*", ", ", cleaned)
+    return cleaned
 
 
 def _confirmed_text(item: ReviewItem) -> str:
