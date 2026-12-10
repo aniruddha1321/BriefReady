@@ -36,6 +36,9 @@ const CATEGORY_TO_SECTION: Record<string, string> = {
 type ActiveTab = "brief" | "questions" | "checklist";
 type HighlightFilter = "all" | "confirmed" | "unclear";
 
+const EXAMPLE_MESSAGE =
+  "Hi! We need a modern, sleek 5-page website (Home, About, Services, Pricing, and Contact) for our dental clinic. Please include an appointment request form and an embedded Google Map on the Contact page. We need this live by 15 May 2026. Budget is capped at $3,500.";
+
 const SERVICES = [
   {
     id: "verify",
@@ -108,6 +111,7 @@ export default function App() {
   const [copied, setCopied] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   function notify(msg: string) {
     setToast(msg);
@@ -330,31 +334,31 @@ export default function App() {
 
   const counts = draft
     ? {
-        confirmed: draft.items.filter((i) => i.status === "confirmed").length,
-        unclear: draft.items.filter((i) => i.status === "unclear").length,
-        missing: draft.items.filter((i) => i.status === "missing").length,
-      }
+      confirmed: draft.items.filter((i) => i.status === "confirmed").length,
+      unclear: draft.items.filter((i) => i.status === "unclear").length,
+      missing: draft.items.filter((i) => i.status === "missing").length,
+    }
     : { confirmed: 0, unclear: 0, missing: 0 };
 
   const missingItems = draft ? draft.items.filter((item) => item.status === "missing") : [];
   const citedItems = draft
     ? draft.items.filter(
-        (item) =>
-          item.status !== "missing" &&
-          item.quote_start !== null &&
-          item.quote_end !== null &&
-          item.quote_start >= 0 &&
-          item.quote_end > item.quote_start &&
-          item.quote_end <= draft.original.length,
-      )
+      (item) =>
+        item.status !== "missing" &&
+        item.quote_start !== null &&
+        item.quote_end !== null &&
+        item.quote_start >= 0 &&
+        item.quote_end > item.quote_start &&
+        item.quote_end <= draft.original.length,
+    )
     : [];
 
   const doneCount = draft ? draft.checklist.filter((i) => i.done).length : 0;
   const resolvedSections = draft
     ? draft.brief.sections.filter((s) => {
-        const v = s.body.trim().toLowerCase();
-        return v !== "" && v !== "to be confirmed";
-      }).length
+      const v = s.body.trim().toLowerCase();
+      return v !== "" && v !== "to be confirmed";
+    }).length
     : 0;
   const totalSections = draft ? draft.brief.sections.length : 7;
   const readinessPct = Math.round((resolvedSections / totalSections) * 100);
@@ -404,6 +408,8 @@ export default function App() {
                   href="#analyzer"
                   className="nav-action-btn"
                   onClick={() => {
+                    setRequestText(EXAMPLE_MESSAGE);
+                    setFormError(null);
                     window.setTimeout(() => document.getElementById("request")?.focus(), 120);
                   }}
                 >
@@ -476,7 +482,70 @@ export default function App() {
           >
             <div className="composer-top">
               <label htmlFor="request">Client message</label>
-              <span className="composer-tag">Zero-hallucination gate</span>
+              <div className="composer-tools">
+                {requestText.trim() ? (
+                  <span className="word-counter">
+                    {requestText.trim().split(/\s+/).length} words
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  className="tool-chip"
+                  onClick={async () => {
+                    try {
+                      const clip = await navigator.clipboard.readText();
+                      if (clip) {
+                        setRequestText(clip);
+                        setFormError(null);
+                        document.getElementById("request")?.focus();
+                      }
+                    } catch {
+                      document.getElementById("request")?.focus();
+                    }
+                  }}
+                >
+                  <PasteIcon /> Paste
+                </button>
+                <button
+                  type="button"
+                  className="tool-chip"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <UploadIcon /> Import .txt
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".txt,.md,.eml"
+                  hidden
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === "string") {
+                        setRequestText(reader.result);
+                        setFormError(null);
+                      }
+                    };
+                    reader.readAsText(file);
+                    event.target.value = "";
+                  }}
+                />
+                {requestText ? (
+                  <button
+                    type="button"
+                    className="tool-chip tool-clear"
+                    onClick={() => {
+                      setRequestText("");
+                      setFormError(null);
+                      document.getElementById("request")?.focus();
+                    }}
+                  >
+                    Clear
+                  </button>
+                ) : null}
+              </div>
             </div>
 
             <textarea
@@ -487,6 +556,12 @@ export default function App() {
                 setRequestText(value);
                 if (formError && value.trim()) {
                   setFormError(null);
+                }
+              }}
+              onKeyDown={(event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && !loading) {
+                  event.preventDefault();
+                  void onDraft();
                 }
               }}
               placeholder="Paste the email, Slack message, or project inquiry you received…"
@@ -501,6 +576,14 @@ export default function App() {
             ) : null}
 
             <div className="composer-bar">
+              <div className="composer-meta">
+                <span className="meta-outputs">Generates Brief, Questions &amp; Checklist</span>
+                <span className="meta-sep">·</span>
+                <span className="meta-shortcut">
+                  <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run
+                </span>
+              </div>
+
               <button type="submit" className="cta-btn" disabled={loading}>
                 {loading ? (
                   <>
@@ -641,147 +724,147 @@ export default function App() {
           </div>
         ) : (
           <div className="sidebar-scroll">
-          <div className="source-stage">
-            <div className="source-head">
-              <span className="sidebar-eyebrow">Client Message</span>
-              <div className="hl-legend" role="tablist" aria-label="Highlight filter">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === "all"}
-                  className={filter === "all" ? "legend-pill active" : "legend-pill"}
-                  onClick={() => setFilter("all")}
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === "confirmed"}
-                  className={filter === "confirmed" ? "legend-pill active" : "legend-pill"}
-                  onClick={() => setFilter(filter === "confirmed" ? "all" : "confirmed")}
-                >
-                  <span className="s-dot s-dot-confirmed" />
-                  Facts {counts.confirmed}
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === "unclear"}
-                  className={filter === "unclear" ? "legend-pill active" : "legend-pill"}
-                  onClick={() => setFilter(filter === "unclear" ? "all" : "unclear")}
-                >
-                  <span className="s-dot s-dot-unclear" />
-                  Vague {counts.unclear}
-                </button>
-              </div>
-            </div>
-
-            <p className="source-instruction">
-              Drag any highlighted phrase directly into the workspace, or click a phrase to inspect.
-            </p>
-
-            <blockquote className="annotated-message">
-              <AnnotatedQuote
-                text={draft.original}
-                items={citedItems}
-                filter={filter}
-                selectedId={selectedId}
-                draggingId={draggingItem?.id ?? null}
-                onSelect={(item) => setSelectedId(item.id)}
-                onDragStart={(item, e) => {
-                  setDraggingItem(item);
-                  setSelectedId(item.id);
-                  e.dataTransfer.effectAllowed = "copy";
-                  e.dataTransfer.setData("text/plain", item.quote ?? item.summary);
-                }}
-                onDragEnd={() => {
-                  setDraggingItem(null);
-                  setDropTarget(null);
-                }}
-              />
-            </blockquote>
-
-            {selected && selected.status !== "missing" ? (
-              <div className="selected-inspector">
-                <div className="inspector-info">
-                  <span className={`s-dot s-dot-${selected.status}`} />
-                  <span className="inspector-tag">{formatSignalTag(selected)}</span>
-                  <span className="inspector-quote">{formatSignalMain(selected)}</span>
-                </div>
-                <button
-                  type="button"
-                  className="inspector-add-btn"
-                  onClick={() => quickAddFromSidebar(selected)}
-                >
-                  <PlusIcon /> Add to {activeTab === "brief" ? "Brief" : activeTab === "questions" ? "Questions" : "Checklist"}
-                </button>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="gaps-tray">
-            <div className="eyebrow-row">
-              <span className="sidebar-eyebrow">Unsettled Gaps ({missingItems.length})</span>
-              <span className="eyebrow-muted">Not stated · drag to ask</span>
-            </div>
-
-            {missingItems.length === 0 ? (
-              <p className="no-gaps-note">All core project decisions were addressed in the message.</p>
-            ) : (
-              <div className="gap-pills">
-                {missingItems.map((item) => (
-                  <div
-                    key={item.id}
-                    role="button"
-                    tabIndex={0}
-                    draggable
-                    title={item.summary}
-                    className={[
-                      "gap-pill",
-                      selectedId === item.id ? "selected" : "",
-                      draggingItem?.id === item.id ? "dragging" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    onClick={() => setSelectedId(item.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        quickAddFromSidebar(item);
-                      }
-                    }}
-                    onDragStart={(e) => {
-                      setDraggingItem(item);
-                      setSelectedId(item.id);
-                      e.dataTransfer.effectAllowed = "copy";
-                      e.dataTransfer.setData("text/plain", item.label);
-                    }}
-                    onDragEnd={() => {
-                      setDraggingItem(null);
-                      setDropTarget(null);
-                    }}
+            <div className="source-stage">
+              <div className="source-head">
+                <span className="sidebar-eyebrow">Client Message</span>
+                <div className="hl-legend" role="tablist" aria-label="Highlight filter">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === "all"}
+                    className={filter === "all" ? "legend-pill active" : "legend-pill"}
+                    onClick={() => setFilter("all")}
                   >
-                    <span className="gap-ring" />
-                    <span className="gap-label">{item.label}</span>
-                    <button
-                      type="button"
-                      className="gap-plus"
-                      title={`Add ${item.label} to ${activeTab}`}
-                      aria-label={`Add ${item.label} to ${activeTab}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        quickAddFromSidebar(item);
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === "confirmed"}
+                    className={filter === "confirmed" ? "legend-pill active" : "legend-pill"}
+                    onClick={() => setFilter(filter === "confirmed" ? "all" : "confirmed")}
+                  >
+                    <span className="s-dot s-dot-confirmed" />
+                    Facts {counts.confirmed}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === "unclear"}
+                    className={filter === "unclear" ? "legend-pill active" : "legend-pill"}
+                    onClick={() => setFilter(filter === "unclear" ? "all" : "unclear")}
+                  >
+                    <span className="s-dot s-dot-unclear" />
+                    Vague {counts.unclear}
+                  </button>
+                </div>
+              </div>
+
+              <p className="source-instruction">
+                Drag any highlighted phrase directly into the workspace, or click a phrase to inspect.
+              </p>
+
+              <blockquote className="annotated-message">
+                <AnnotatedQuote
+                  text={draft.original}
+                  items={citedItems}
+                  filter={filter}
+                  selectedId={selectedId}
+                  draggingId={draggingItem?.id ?? null}
+                  onSelect={(item) => setSelectedId(item.id)}
+                  onDragStart={(item, e) => {
+                    setDraggingItem(item);
+                    setSelectedId(item.id);
+                    e.dataTransfer.effectAllowed = "copy";
+                    e.dataTransfer.setData("text/plain", item.quote ?? item.summary);
+                  }}
+                  onDragEnd={() => {
+                    setDraggingItem(null);
+                    setDropTarget(null);
+                  }}
+                />
+              </blockquote>
+
+              {selected && selected.status !== "missing" ? (
+                <div className="selected-inspector">
+                  <div className="inspector-info">
+                    <span className={`s-dot s-dot-${selected.status}`} />
+                    <span className="inspector-tag">{formatSignalTag(selected)}</span>
+                    <span className="inspector-quote">{formatSignalMain(selected)}</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="inspector-add-btn"
+                    onClick={() => quickAddFromSidebar(selected)}
+                  >
+                    <PlusIcon /> Add to {activeTab === "brief" ? "Brief" : activeTab === "questions" ? "Questions" : "Checklist"}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="gaps-tray">
+              <div className="eyebrow-row">
+                <span className="sidebar-eyebrow">Unsettled Gaps ({missingItems.length})</span>
+                <span className="eyebrow-muted">Not stated · drag to ask</span>
+              </div>
+
+              {missingItems.length === 0 ? (
+                <p className="no-gaps-note">All core project decisions were addressed in the message.</p>
+              ) : (
+                <div className="gap-pills">
+                  {missingItems.map((item) => (
+                    <div
+                      key={item.id}
+                      role="button"
+                      tabIndex={0}
+                      draggable
+                      title={item.summary}
+                      className={[
+                        "gap-pill",
+                        selectedId === item.id ? "selected" : "",
+                        draggingItem?.id === item.id ? "dragging" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                      onClick={() => setSelectedId(item.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          quickAddFromSidebar(item);
+                        }
+                      }}
+                      onDragStart={(e) => {
+                        setDraggingItem(item);
+                        setSelectedId(item.id);
+                        e.dataTransfer.effectAllowed = "copy";
+                        e.dataTransfer.setData("text/plain", item.label);
+                      }}
+                      onDragEnd={() => {
+                        setDraggingItem(null);
+                        setDropTarget(null);
                       }}
                     >
-                      +
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+                      <span className="gap-ring" />
+                      <span className="gap-label">{item.label}</span>
+                      <button
+                        type="button"
+                        className="gap-plus"
+                        title={`Add ${item.label} to ${activeTab}`}
+                        aria-label={`Add ${item.label} to ${activeTab}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          quickAddFromSidebar(item);
+                        }}
+                      >
+                        +
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
         )}
 
         {/* Bottom-Left History Dock Bar */}
@@ -1690,6 +1773,24 @@ function PlusIcon() {
   );
 }
 
+function PasteIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+      <rect x="8" y="2" width="8" height="4" rx="1" />
+    </svg>
+  );
+}
+
+function UploadIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" strokeLinecap="round" />
+      <path d="M17 8l-5-5-5 5M12 3v12" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function ArrowIcon() {
   return (
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -1794,9 +1895,9 @@ function HistoryListView({
   const q = search.trim().toLowerCase();
   const filtered = q
     ? history.filter(
-        (h) =>
-          h.title.toLowerCase().includes(q) || h.analysis.original.toLowerCase().includes(q),
-      )
+      (h) =>
+        h.title.toLowerCase().includes(q) || h.analysis.original.toLowerCase().includes(q),
+    )
     : history;
 
   const groups = groupHistoryByDate(filtered);
