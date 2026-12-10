@@ -30,6 +30,8 @@ class ExtractionItem(BaseModel):
     status: Status
     summary: str = ""
     quote: str = ""
+    question: str = ""
+    question_reason: str = ""
 
 
 class Extraction(BaseModel):
