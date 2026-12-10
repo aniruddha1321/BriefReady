@@ -2,6 +2,8 @@
 
 **Live Application:** [https://www.briefready.dpdns.org/](https://www.briefready.dpdns.org/)
 
+**User Guide:** [https://github.com/aniruddha1321/BriefReady/blob/main/USER_GUIDE.md](https://github.com/aniruddha1321/BriefReady/blob/main/USER_GUIDE.md)
+
 Paste a raw client message and turn it into a project brief you can defend. BriefReady highlights confirmed details and vague wording directly inside the original inquiry, audits five core project decisions, and drafts an editable project brief, deliverables checklist, and prioritized client follow-up questions from verified quotes only. Anything the client did not state stays **To be confirmed**.
 
 For a visual walkthrough with screenshots of every screen, see the **[User Guide](USER_GUIDE.md)**.
