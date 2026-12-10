@@ -33,11 +33,6 @@ const CATEGORY_TO_SECTION: Record<string, string> = {
   other: "constraints",
 };
 
-const SAMPLE_SPECIFIC =
-  "Hi! We need a modern, sleek 5-page website (Home, About, Services, Pricing, and Contact) for our dental clinic. Please include an appointment request form and an embedded Google Map on the Contact page. We need this live by 15 May 2026. Budget is capped at $3,500.";
-
-const SAMPLE_VAGUE = "Build a modern website quickly and make it clean.";
-
 type ActiveTab = "brief" | "questions" | "checklist";
 type HighlightFilter = "all" | "confirmed" | "unclear";
 
@@ -46,7 +41,7 @@ const SERVICES = [
     id: "verify",
     tag: "01 · Evidence Gate",
     title: "Verbatim Quote Verification",
-    desc: "Extracts confirmed details from raw emails or chat threads and anchors every claim to an exact highlighted phrase in the client's message—dropping anything the AI tries to invent.",
+    desc: "Extracts confirmed details from raw emails or chat threads and anchors every claim to an exact highlighted phrase in the client's message, dropping anything the AI tries to invent.",
   },
   {
     id: "vague",
@@ -58,7 +53,7 @@ const SERVICES = [
     id: "gaps",
     tag: "03 · Scope Audit",
     title: "5-Pillar Missing Decision Check",
-    desc: "Audits every request for Scope, Features, Content Ownership, Timeline, and Definition of Done—keeping unsettled fields explicitly marked “To be confirmed”.",
+    desc: "Audits every request for Scope, Features, Content Ownership, Timeline, and Definition of Done, keeping unsettled fields explicitly marked “To be confirmed”.",
   },
   {
     id: "deliverables",
@@ -72,7 +67,7 @@ const WORKFLOW_STEPS = [
   {
     step: "Step 01",
     title: "Paste Raw Client Inquiry",
-    body: "Drop in an unstructured email, WhatsApp message, or discovery note—one sentence or five paragraphs.",
+    body: "Drop in an unstructured email, WhatsApp message, or discovery note, from one sentence to five paragraphs.",
   },
   {
     step: "Step 02",
@@ -276,7 +271,7 @@ export default function App() {
     if (item.status === "unclear" && item.quote) {
       const qLow = item.quote.toLowerCase();
       if (["modern", "sleek", "clean", "beautiful", "elegant", "stunning", "nice"].includes(qLow)) {
-        text = `You described the visual style as "${item.quote}"—could you share 2–3 reference examples you like, along with any brand colors or layout styles we should follow?`;
+        text = `You described the visual style as "${item.quote}". Could you share 2-3 reference examples you like, along with any brand colors or layout styles we should follow?`;
         reason = `Translates subjective style wording ("${item.quote}") into concrete visual benchmarks.`;
       } else if (["quickly", "fast", "asap", "as soon as possible", "soon"].includes(qLow)) {
         text = `Since you mentioned moving "${item.quote}", would launching a focused phase-1 release first work so core deliverables go live sooner?`;
@@ -409,14 +404,10 @@ export default function App() {
                   href="#analyzer"
                   className="nav-action-btn"
                   onClick={() => {
-                    if (!requestText.trim()) {
-                      setRequestText(SAMPLE_SPECIFIC);
-                      setFormError(null);
-                    }
                     window.setTimeout(() => document.getElementById("request")?.focus(), 120);
                   }}
                 >
-                  Try demo <ArrowIcon />
+                  Get started <ArrowIcon />
                 </a>
               )}
             </div>
@@ -473,7 +464,7 @@ export default function App() {
           <h1>Turn raw client messages into a brief you can defend.</h1>
           <p className="landing-lead">
             Every confirmed requirement is anchored to an exact quote. Vague words and missing decisions become clear
-            follow-up questions—never invented facts.
+            follow-up questions, never invented facts.
           </p>
 
           <form
@@ -510,30 +501,6 @@ export default function App() {
             ) : null}
 
             <div className="composer-bar">
-              <div className="sample-group">
-                <span className="sample-label">Load preset:</span>
-                <button
-                  type="button"
-                  className="preset-chip"
-                  onClick={() => {
-                    setRequestText(SAMPLE_SPECIFIC);
-                    setFormError(null);
-                  }}
-                >
-                  Dental clinic site
-                </button>
-                <button
-                  type="button"
-                  className="preset-chip"
-                  onClick={() => {
-                    setRequestText(SAMPLE_VAGUE);
-                    setFormError(null);
-                  }}
-                >
-                  Vague 1-liner
-                </button>
-              </div>
-
               <button type="submit" className="cta-btn" disabled={loading}>
                 {loading ? (
                   <>
@@ -988,7 +955,7 @@ export default function App() {
         <main className="studio-canvas">
           {toast ? <div className="studio-toast">{toast}</div> : null}
 
-          {/* ─── TAB 1: BENTO PROJECT BRIEF ─── */}
+          {/* --- TAB 1: BENTO PROJECT BRIEF --- */}
           {activeTab === "brief" ? (
             <div className="canvas-container">
               <div className="hero-strip">
@@ -1074,7 +1041,7 @@ export default function App() {
             </div>
           ) : null}
 
-          {/* ─── TAB 2: CLIENT QUESTIONS ─── */}
+          {/* --- TAB 2: CLIENT QUESTIONS --- */}
           {activeTab === "questions" ? (
             <div
               className={[
@@ -1213,7 +1180,7 @@ export default function App() {
             </div>
           ) : null}
 
-          {/* ─── TAB 3: DELIVERABLES CHECKLIST ─── */}
+          {/* --- TAB 3: DELIVERABLES CHECKLIST --- */}
           {activeTab === "checklist" ? (
             <div
               className={[
@@ -1395,26 +1362,6 @@ export default function App() {
                   >
                     Edit current text
                   </button>
-                  <button
-                    type="button"
-                    className="preset-chip"
-                    onClick={() => {
-                      setRequestText(SAMPLE_SPECIFIC);
-                      setFormError(null);
-                    }}
-                  >
-                    Dental clinic sample
-                  </button>
-                  <button
-                    type="button"
-                    className="preset-chip"
-                    onClick={() => {
-                      setRequestText(SAMPLE_VAGUE);
-                      setFormError(null);
-                    }}
-                  >
-                    Vague sample
-                  </button>
                 </div>
                 <div className="modal-btns">
                   <button type="button" className="soft-add-btn" onClick={() => setShowInputModal(false)}>
@@ -1580,7 +1527,7 @@ function AnnotatedQuote({
               role="button"
               tabIndex={0}
               draggable
-              title={`${formatSignalTag(item)} — Drag into workspace or click to select`}
+              title={`${formatSignalTag(item)}: Drag into workspace or click to select`}
               className={[
                 "inline-hl",
                 `hl-${item.status}`,
