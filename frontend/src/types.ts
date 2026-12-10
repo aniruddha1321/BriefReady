@@ -37,3 +37,12 @@ export type Analysis = {
   checklist: ChecklistItem[];
   questions: ClientQuestion[];
 };
+
+export type HistoryEntry = {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  pinned?: boolean;
+  analysis: Analysis;
+};
